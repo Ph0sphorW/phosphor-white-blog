@@ -1,0 +1,48 @@
+---
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const star = `M-14 -94 Q0 -120 14 -94
+  C31 -49 49 -31 94 -14 Q120 0 94 14
+  C49 31 31 49 14 94 Q0 120 -14 94
+  C-31 49 -49 31 -94 14 Q-120 0 -94 -14
+  C-49 -31 -31 -49 -14 -94Z`;
+---
+
+<svg viewBox={compact ? "48 0 304 250" : "0 0 400 250"} fill="none" aria-hidden="true">
+  {!compact && (
+    <g transform="translate(200 125) rotate(-21)">
+      <ellipse rx="180" ry="59" stroke="var(--orbit)" stroke-width="1.6" />
+      <circle cx="-180" cy="0" r="6" fill="var(--ice)" />
+      <circle cx="154" cy="-30.5" r="8" fill="var(--gold)" />
+    </g>
+  )}
+  <g transform={compact ? "translate(200 125) rotate(-9)" : "translate(200 125) rotate(9)"}>
+    <path d={star} fill="var(--mint)" />
+    <ellipse cx="-18" cy="-10" rx="5" ry="11" fill="#153839" />
+    {compact
+      ? <path d="M10 -7 Q18 -18 26 -7" stroke="#153839" stroke-width="5.5" stroke-linecap="round"/>
+      : <ellipse cx="18" cy="-10" rx="5" ry="11" fill="#153839" />}
+    <path
+      d="M-22 13 C-14 32 14 32 22 13"
+      stroke="#153839"
+      stroke-width="5.5"
+      stroke-linecap="round"
+    />
+  </g>
+  <path d={star} transform="translate(93 61) scale(.31)" fill="var(--ice)" />
+  <path d={star} transform="translate(311 184) scale(.26)" fill="var(--gold)" />
+  <path d={star} transform="translate(278 209) scale(.105)" fill="var(--ice)" />
+  <circle cx="115" cy="180" r="4.5" fill="var(--orbit)" />
+  <circle cx="276" cy="48" r="4.5" fill="var(--mint)" />
+</svg>
+<style>
+  svg {
+    --mint: light-dark(#83cecb, #a6e7e5);
+    --ice: light-dark(#568ab2, #d7ffff);
+    --gold: light-dark(#d49244, #f6d6ae);
+    --orbit: light-dark(#569a9b, #689e9f);
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

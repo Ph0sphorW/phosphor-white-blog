@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts, postLink, isoDate } from '../blog';
+import { ArrowUpRight } from '@lucide/astro';
+const posts = await getPosts();
+const year = (date: Date) => date.getUTCFullYear();
+const years = [...new Set(posts.map(post => year(post.data.date)))];
+---
+<Base title="归档">
+  <div class="wrap archive">
+    <h1>归档 <small>共 {posts.length} 篇</small></h1>
+    {years.map(y => <section>
+      <h2>{y}</h2>
+      {posts.filter(post => year(post.data.date) === y).map(post =>
+        <a href={postLink(post)}>
+          <time datetime={isoDate(post.data.date)}>{isoDate(post.data.date).slice(5)}</time>
+          <span>{post.data.title}</span><ArrowUpRight size={19}/>
+        </a>
+      )}
+    </section>)}
+  </div>
+</Base>
+<style>
+  .archive { max-width: 780px; margin-top: 38px }
+  h1 { font-size: 32px }
+  small,time { color: var(--muted); font-size: 15px; font-weight: 400; white-space: nowrap }
+  h2 { margin-block: 38px 10px; color: var(--primary) }
+  a { display: flex; align-items: center; gap: 24px; border-bottom: 1px solid var(--line); font-size: 17px; padding: 20px 0; line-height: 1.5 }
+  a:hover { color: var(--primary) }
+  span { flex: 1 }
+</style>

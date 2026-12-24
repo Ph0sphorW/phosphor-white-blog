@@ -1,0 +1,113 @@
+---
+import { render } from "astro:content";
+import { ArrowLeft, ArrowUp, ListTree, ChevronDown } from "@lucide/astro";
+import Base from "../../layouts/Base.astro";
+import Meta from "../../components/Meta.astro";
+import Comments from "../../components/Comments.astro";
+import { base, getPosts, type Post } from "../../blog";
+import "../../styles/article.css";
+
+export async function getStaticPaths() {
+  return (await getPosts()).map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description } = post.data;
+---
+
+<Base title={title} description={description}>
+  <div class="reader">
+    {headings.length > 0 && (
+      <aside aria-label="文章大纲">
+        <details open>
+          <summary>
+            <ListTree size={19} />
+            文章大纲
+            <ChevronDown size={17} />
+          </summary>
+          <ol>
+            {headings.map((item) => (
+              <li>
+                <a
+                  href={"#" + item.slug}
+                  style={`--level:${Math.max(0, item.depth - 2)}`}
+                >
+                  {item.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      </aside>
+    )}
+    <div class="column">
+      <a href={base} class="back">
+        <ArrowLeft size={17} />
+        一览全集
+      </a>
+      <article>
+        <h1>{title}</h1>
+        <Meta post={post} />
+        <div class="prose">
+          <Content />
+        </div>
+      </article>
+      <a class="to-top" href="#">
+        <ArrowUp size={17} />
+        回到顶部
+      </a>
+      <Comments />
+    </div>
+  </div>
+</Base>
+<script>
+  const toc = document.querySelector<HTMLDetailsElement>(".reader details");
+  if (toc) {
+    const mobile = matchMedia("(max-width: 1000px)");
+    const adapt = () => (toc.open = !mobile.matches);
+    adapt();
+    mobile.addEventListener("change", adapt);
+    const links = Array.from(toc.querySelectorAll("a"));
+    const sections = links.map((link) =>
+      document.getElementById(decodeURIComponent(link.hash.slice(1)))!,
+    );
+    let active = -1;
+    function updateSection() {
+      let index = 0;
+      sections.forEach((section, i) => {
+        if (
+          section &&
+          section.getBoundingClientRect().top <= (mobile.matches ? 165 : 130)
+        )
+          index = i;
+      });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2)
+        index = links.length - 1;
+      if (index === active) return;
+      links[active]?.removeAttribute("aria-current");
+      links[index].setAttribute("aria-current", "location");
+      active = index;
+      if (!mobile.matches) {
+        const list = links[index].closest("ol")!;
+        const distance =
+          links[index].getBoundingClientRect().top -
+          list.getBoundingClientRect().top;
+        if (distance < 0 || distance > list.clientHeight - 40)
+          list.scrollTop += distance - 20;
+      }
+    }
+    links.forEach((link) =>
+      link.addEventListener("click", () => {
+        if (mobile.matches) toc.open = false;
+      }),
+    );
+    document.addEventListener("scroll", updateSection, { passive: true });
+    updateSection();
+  }
+</script>

@@ -1,0 +1,58 @@
+---
+import { CalendarDays, Clock3 } from "@lucide/astro";
+import { minutes, isoDate, type Post } from "../blog";
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const date = isoDate(post.data.date);
+---
+
+<div class="meta">
+  <time datetime={date}>
+    <CalendarDays size={15} />
+    {date}
+  </time>
+  <span>
+    <Clock3 size={15} />
+    {minutes(post)} 分钟阅读
+  </span>
+  <span class="category">{post.data.category}</span>
+</div>
+<style>
+  .meta,
+  time,
+  span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 13px;
+    gap: 18px;
+    line-height: 1.5;
+    flex-wrap: wrap;
+  }
+  .category {
+    color: var(--tone, var(--primary));
+  }
+  .category::before {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 1px;
+  }
+  @media (max-width: 640px) {
+    .meta {
+      font-size: 12px;
+      gap: 12px;
+    }
+    span,
+    time {
+      gap: 5px;
+    }
+  }
+</style>

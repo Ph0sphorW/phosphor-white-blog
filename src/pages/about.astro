@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Bloom from '../components/Bloom.astro';
+import { base } from '../blog';
+import { author, author_alias } from '../site';
+import { ArrowLeft, Rss } from '@lucide/astro';
+---
+<Base title="关于我">
+  <section class="about wrap">
+    <a class="back" href={base}><ArrowLeft size={18}/>返回首页</a>
+    <div class="about-art"><Bloom compact /></div>
+    <h1>你好，我是 {author}，也可以叫我{author_alias}。</h1>
+    <p>主要长项在于 Java，涉猎过 C#，Cpp，Swift，Python，也有可能更多，除外对逆向工程有所涉猎。</p>
+    <p>编程之外爱好是写作。有时候在这个网站上分享技术过程，也会评论网络上的人和事。</p>
+    <h2>关于这个博客</h2>
+    <p>使用狗屁通阿斯特拉六点三制作（我不擅长前端），你可以在<a href={base + 'archive/'}>归档</a>里按时间阅读雅文全集。</p>
+    <p>如果你喜欢我的文章，也可以通过 RSS 订阅。</p>
+    <a class="button" href={base + 'rss.xml'}><Rss size={17}/>订阅 RSS</a>
+  </section>
+</Base>
+<style>
+  .about { max-width: 700px; margin-top: 32px }
+  .about-art { float: right; width: 176px; margin-left: 20px }
+  p { font-size: 17px; color: var(--soft); line-height: 2; margin-block: 18px }
+  p a { color: var(--primary); text-decoration: underline; text-underline-offset: 5px }
+  h2 { margin-top: 40px }
+  .button { margin-top: 30px }
+  @media(max-width:640px) { .about-art { float: none; width: 134px; margin: 0 0 14px } h1 { font-size: 26px } }
+</style>

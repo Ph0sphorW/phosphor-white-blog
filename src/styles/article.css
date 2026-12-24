@@ -1,0 +1,223 @@
+.reader {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, min(700px, 58vw)) 1fr;
+  width: min(1260px, 94%);
+  margin: 38px auto 0;
+  align-items: start;
+}
+
+.reader aside {
+  position: sticky;
+  top: 118px;
+  padding-right: clamp(20px, 3.5vw, 60px);
+  min-width: 0
+}
+
+.reader summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: 600
+}
+
+.reader summary::-webkit-details-marker {
+  display: none
+}
+
+.reader summary svg:last-child {
+  margin-left: auto
+}
+
+.reader details[open] summary svg:last-child {
+  transform: rotate(180deg)
+}
+
+.reader aside ol {
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  max-height: calc(100dvh - 200px);
+  margin: 20px 0 0;
+  scrollbar-width: thin
+}
+
+.reader aside a {
+  display: block;
+  line-height: 1.6;
+  font-size: 14px;
+  padding: 8px 8px 8px calc(14px + var(--level) * 14px);
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+  overflow-wrap: anywhere
+}
+
+.reader aside a:hover,
+.reader aside a[aria-current] {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--surface);
+  border-radius: 0 10px 10px 0
+}
+
+.column {
+  grid-column: 2;
+  min-width: 0
+}
+
+.reader h1 {
+  font-size: clamp(28px, 3vw, 38px);
+  margin-bottom: 18px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-wrap: balance
+}
+
+.prose {
+  font-size: 17px;
+  line-height: 1.95;
+  letter-spacing: .012em;
+  overflow-wrap: anywhere;
+  padding-top: 28px;
+  margin-top: 30px;
+  border-top: 1px solid var(--line);
+  color: color-mix(in srgb, var(--text) 74%, var(--soft))
+}
+
+.prose :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--text);
+  margin: 1.8em 0 .7em;
+  line-height: 1.5
+}
+
+.prose h2 {
+  font-size: 1.5em
+}
+
+.prose h3 {
+  font-size: 1.22em
+}
+
+.prose p {
+  margin-bottom: 1.1em
+}
+
+.prose> :first-child {
+  margin-top: 0
+}
+
+.prose li {
+  margin-bottom: .45em
+}
+
+.prose a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px
+}
+
+.prose blockquote {
+  color: var(--soft);
+  margin: 26px 0;
+  padding: 14px 24px;
+  border-left: 4px solid var(--primary);
+  background: var(--surface);
+  border-radius: 0 14px 14px 0
+}
+
+.prose blockquote p:last-child {
+  margin: 0
+}
+
+.prose pre,
+.prose code {
+  font-family: var(--latin), monospace
+}
+
+.prose pre {
+  font-size: 14px;
+  line-height: 1.8;
+  padding: 20px 24px;
+  overflow-x: auto;
+  border-radius: 16px;
+  letter-spacing: 0
+}
+
+.prose :not(pre)>code {
+  background: var(--raised);
+  font-size: .88em;
+  padding: .14em .35em;
+  border-radius: 5px;
+  color: var(--primary)
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 14px
+}
+
+.prose table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--line);
+  padding: .5em .9em
+}
+
+.to-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 32px 0 0 auto;
+  color: var(--primary);
+  font-size: 14px
+}
+
+@media(max-width:1000px) {
+  .reader {
+    display: flex;
+    flex-direction: column;
+    width: min(700px, 90%);
+    margin-top: 12px
+  }
+
+  .reader aside {
+    width: 100%;
+    top: 73px;
+    z-index: 2;
+    padding: 14px 18px;
+    background: var(--surface);
+    border-radius: 16px;
+    margin-bottom: 28px
+  }
+
+  .reader aside ol {
+    max-height: 42dvh
+  }
+
+  .column {
+    width: 100%
+  }
+
+  .prose {
+    font-size: 16px
+  }
+
+  :root {
+    scroll-padding-top: 154px
+  }
+}
+
+@media(min-width:821px) and (max-width:1000px) {
+  .reader aside {
+    top: 86px
+  }
+}

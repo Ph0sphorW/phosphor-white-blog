@@ -1,0 +1,57 @@
+---
+import { MessageCircle } from "@lucide/astro";
+import { giscus } from "../site";
+const configured = Object.values(giscus).every(Boolean);
+---
+
+<section id="comments">
+  <h2>
+    <MessageCircle size={22} />
+    评论
+  </h2>
+  {configured ? (
+    <div class="giscus">
+      <script is:inline define:vars={{ giscus }}>
+        const client = document.createElement("script");
+        client.src = "https://giscus.app/client.js";
+        client.async = true;
+        client.crossOrigin = "anonymous";
+        Object.assign(client.dataset, giscus, {
+          mapping: "pathname",
+          strict: "1",
+          reactionsEnabled: "1",
+          emitMetadata: "0",
+          inputPosition: "top",
+          theme: document.documentElement.dataset.theme,
+          lang: "zh-CN",
+          loading: "lazy",
+        });
+        document.currentScript.after(client);
+      </script>
+    </div>
+  ) : (
+    <p>评论暂未开放</p>
+  )}
+</section>
+<style>
+  section {
+    border-top: 1px solid var(--line);
+    margin-top: 52px;
+    padding-top: 32px;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    margin-bottom: 24px;
+  }
+  p {
+    font-size: 15px;
+    padding: 28px;
+    background: var(--surface);
+    color: var(--muted);
+    text-align: center;
+    border-radius: 18px;
+  }
+</style>
