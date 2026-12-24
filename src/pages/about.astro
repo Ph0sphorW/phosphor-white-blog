@@ -16,11 +16,19 @@ import { ArrowLeft, Rss } from '@lucide/astro';
     <p>使用狗屁通阿斯特拉六点三制作（我不擅长前端），你可以在<a href={base + 'archive/'}>归档</a>里按时间阅读雅文全集。</p>
     <p>如果你喜欢我的文章，也可以通过 RSS 订阅。</p>
     <a class="button" href={base + 'rss.xml'}><Rss size={17}/>订阅 RSS</a>
+    <h2>协议</h2>
+    <p>本站的所有文章皆可随意转发，转发，分享。</p>
+    <a class="license" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-hans">
+      <img src={base + 'cc-by-nc-sa.svg'} width="120" height="42" alt="CC BY-NC-SA 4.0 许可协议" />
+    </a>
+    <p>若未特殊标注则以<a href='https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-hans'>CC BY NC SA 4.0</a>授权，因此除非如果我本人准许过，转载文章需要署名。</p>
   </section>
 </Base>
 <style>
   .about { max-width: 700px; margin-top: 32px }
   .about-art { float: right; width: 176px; margin-left: 20px }
+  .license { display: block; width: fit-content }
+  .license img { display: block }
   p { font-size: 17px; color: var(--soft); line-height: 2; margin-block: 18px }
   p a { color: var(--primary); text-decoration: underline; text-underline-offset: 5px }
   h2 { margin-top: 40px }
