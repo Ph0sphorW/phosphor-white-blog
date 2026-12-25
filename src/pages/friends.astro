@@ -1,0 +1,192 @@
+---
+import { ArrowUpRight, Copy, Check } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import { friends } from '../friends';
+import { author, intro, site_name } from '../site';
+import { base } from '../blog';
+
+const home = Astro.site?.protocol === 'https:'
+  ? new URL(base, Astro.site)
+  : new URL('https://ph0sphorw.me/');
+const profile = [
+  `站名：${site_name}`,
+  `网址：${home.href}`,
+  `头像：${new URL('mark.svg', home).href}`,
+  `简介：${intro}`,
+].join('\n');
+---
+
+<Base title="友链" description="你可以去阅读其他人的雅文大全。">
+  <div class="wrap friends">
+    <header class="intro">
+      <div>
+        <h1>友链</h1>
+        <p>欢迎和我互换链接。</p>
+      </div>
+      <svg class="stars" viewBox="0 0 286 112" fill="none" aria-hidden="true">
+        <path d="M8 78C36 110 91 94 132 48S186 38 161 47 150 95 208 74 255 12 281 32"
+          stroke="var(--trail)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 7"/>
+        <g transform="translate(75 50) rotate(-12)">
+          <path id="star" d="M-6-40Q0-52 6-40C13-21 21-13 40-6Q52 0 40 6C21 13 13 21 6 40Q0 52-6 40C-13 21-21 13-40 6Q-52 0-40-6C-21-13-13-21-6-40Z" fill="currentColor"/>
+          <g id="smile" fill="#18393a">
+            <ellipse cx="-6" cy="-4" rx="2.4" ry="4.7"/>
+            <ellipse cx="9" cy="-4" rx="2.4" ry="4.7"/>
+            <path d="M-7 6Q2 17 10 6" stroke="#18393a" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+        <g transform="translate(214 68) rotate(14) scale(.78)">
+          <use href="#star" color="var(--gold)"/>
+          <use href="#smile" transform="scale(-1 1)"/>
+        </g>
+        <use href="#star" transform="translate(15 26) scale(.19)" color="var(--gold)"/>
+        <use href="#star" transform="translate(262 83) scale(.23)"/>
+        <circle cx="136" cy="89" r="3.5" fill="var(--gold)"/>
+      </svg>
+    </header>
+
+    <ul class="directory" aria-label="朋友的博客">
+      {friends.map(({name, url, description, avatar}) => (
+        <li>
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            <div class="avatar" aria-hidden="true">
+              {Array.from(name)[0]}
+              {avatar && <img src={avatar} alt="" width="60" height="60" referrerpolicy="no-referrer" />}
+            </div>
+            <div>
+              <h2>{name}</h2>
+              <small>{new URL(url).hostname}</small>
+            </div>
+            <ArrowUpRight size={21} />
+            <p>{description}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <section class="exchange">
+      <h2>交换友链</h2>
+      <p>你可以发邮件给 phosphorwhite@outlook.com 告知我。</p>
+      <div class="profile">
+        <img src={base + 'mark.svg'} alt="" width="52" height="52" />
+        <div>
+          <strong>{author}</strong>
+          <small>{home.hostname}</small>
+          <p>{intro}</p>
+        </div>
+        <button class="button" type="button" id="copy-profile" aria-live="polite" hidden>
+          <Copy size={17} /><Check size={17} /><span>复制本站信息</span>
+        </button>
+        <pre id="profile-text">{profile}</pre>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  for (const img of document.querySelectorAll<HTMLImageElement>('.avatar img')) {
+    img.addEventListener('error', () => img.remove());
+    if (img.complete && !img.naturalWidth) img.remove();
+  }
+
+  const button = document.querySelector<HTMLButtonElement>('#copy-profile')!;
+  const text = document.querySelector<HTMLPreElement>('#profile-text')!;
+  if (navigator.clipboard?.writeText) {
+    button.hidden = false;
+    text.hidden = true;
+    let timer: number;
+    button.addEventListener('click', async () => {
+      const label = button.querySelector('span')!;
+      try {
+        await navigator.clipboard.writeText(text.textContent ?? '');
+        button.classList.add('copied');
+        label.textContent = '已复制';
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          button.classList.remove('copied');
+          label.textContent = '复制本站信息';
+        }, 2000);
+      } catch {
+        text.hidden = false;
+        button.hidden = true;
+        window.getSelection()?.selectAllChildren(text);
+      }
+    });
+  }
+</script>
+
+<style>
+  .friends { max-width: 860px; margin-top: 28px }
+  .intro { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px }
+  h1 { font-size: 32px }
+  h2 { font-size: 23px }
+  p { color: var(--soft); line-height: 1.75; margin-top: 10px }
+  .stars {
+    color: light-dark(#80ccc9, #a6e7e5);
+    --gold: light-dark(#eab57b, #f6d6ae);
+    --trail: light-dark(#4c8788, #79aaaa);
+    width: 32%;
+  }
+  .directory {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .directory a, .profile {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 16px 18px;
+    align-items: center;
+    padding: 24px;
+    border-radius: 24px;
+    overflow-wrap: anywhere;
+  }
+  .directory a { height: 100%; background: var(--surface) }
+  .directory a:hover, .directory a:focus-visible { background: var(--raised); color: var(--primary) }
+  .avatar {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--tint);
+    color: var(--primary);
+    font-size: 25px;
+    font-weight: 600;
+  }
+  .avatar img { position: absolute; inset: 0; object-fit: cover }
+  .directory h2 { font-size: 19px }
+  small { display: block; margin-top: 4px; color: var(--muted); font-size: 13px }
+  .directory a > :global(svg) { align-self: start; color: var(--soft) }
+  .directory p { grid-column: 1 / -1; margin: 0; font-size: 15px }
+  .exchange { margin-top: 42px }
+  .profile { margin-top: 20px; background: var(--hero); color: var(--hero-text) }
+  .profile strong { font-size: 18px }
+  .profile small { color: var(--hero-sub) }
+  .profile p { font-size: 14px; color: var(--hero-sub); margin: 4px 0 0 }
+  .profile pre { grid-column: 1 / -1; margin: 0; white-space: pre-wrap; font: inherit; user-select: all }
+  .button { min-width: 155px }
+  .button:not(.copied) :global(svg:nth-of-type(2)),
+  .button.copied :global(svg:first-of-type) { display: none }
+  @media (max-width: 760px) {
+    .directory a, .profile { padding: 20px; gap: 14px }
+    .avatar, .avatar img { width: 50px; height: 50px }
+    .directory h2 { font-size: 17px }
+  }
+  @media (max-width: 660px) {
+    .friends { margin-top: 18px }
+    h1 { font-size: 28px }
+    .intro { position: relative; margin-bottom: 20px }
+    .stars { position: absolute; width: 118px; right: 0; top: -4px }
+    .directory { grid-template-columns: minmax(0, 1fr); gap: 12px }
+    .directory a, .profile { border-radius: 20px }
+    .exchange { margin-top: 30px }
+    .button { grid-column: 1 / -1; width: 100%; min-width: 0 }
+    .profile { grid-template-columns: auto minmax(0, 1fr) }
+    p { font-size: 15px }
+  }
+</style>

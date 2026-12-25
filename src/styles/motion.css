@@ -1,0 +1,41 @@
+@keyframes page-leave {
+  to { opacity: 0; transform: translateY(-8px) }
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(18px) }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  /* Animate the viewport instead of scaling pages of different lengths. */
+  ::view-transition-old(root) {
+    animation: page-leave 130ms cubic-bezier(.4, 0, 1, 1) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-enter 300ms cubic-bezier(.2, 0, 0, 1) 75ms both;
+  }
+
+  /* Keep the navigation still while its highlight moves between tabs. */
+  .top { view-transition-name: toolbar }
+  .nav-indicator { view-transition-name: nav-indicator }
+
+  ::view-transition-group(toolbar) {
+    animation-duration: 160ms;
+    z-index: 1;
+  }
+
+  ::view-transition-group(nav-indicator) {
+    animation-duration: 340ms;
+    animation-timing-function: cubic-bezier(.2, 0, 0, 1);
+    z-index: 2;
+  }
+
+  .page-entry main {
+    animation: page-enter 280ms cubic-bezier(.2, 0, 0, 1);
+  }
+}
