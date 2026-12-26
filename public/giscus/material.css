@@ -31,8 +31,7 @@ main {
 .gsc-reactions { align-items: center; gap: 6px }
 .gsc-header, .gsc-reactions-count { font-size: 14px }
 .gsc-reactions-count { color: var(--color-fg-muted) }
-.gsc-comment-box:not(.gsc-comment-box-is-reply),
-.gsc-comment > .color-border-primary { border-radius: 18px }
+.gsc-comment-box:not(.gsc-comment-box-is-reply) { border-radius: 18px }
 .gsc-comment-box-tabs {
   background: transparent;
   border: 0;
@@ -63,7 +62,16 @@ main {
   box-shadow: none;
 }
 .gsc-comment-box .btn { padding: 8px 18px; border-color: transparent }
-.gsc-replies, .gsc-reply-box { border-radius: 0 0 18px 18px }
+/* Both author and visitor cards use Giscus's !important rounded-md utility. */
+.gsc-comment > .color-bg-primary {
+  --comment-radius: 12px;
+  border-radius: var(--comment-radius) !important;
+}
+.gsc-comment > .color-bg-primary > :is(.gsc-replies, .gsc-reply-box, .gsc-comment-box-is-reply):last-child {
+  /* Follow the inside edge of the card's 1px border. */
+  --inner-radius: calc(var(--comment-radius) - 1px);
+  border-radius: 0 0 var(--inner-radius) var(--inner-radius) !important;
+}
 .gsc-reactions-popover { border-radius: 16px }
 
 /* Keep OAuth navigation in the blog page, including the reaction menu. */
