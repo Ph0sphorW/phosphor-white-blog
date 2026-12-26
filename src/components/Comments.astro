@@ -1,34 +1,93 @@
 ---
-import { MessageCircle } from "@lucide/astro";
+import { ArrowUpRight, LogIn, MessageCircle } from "@lucide/astro";
 import { giscus } from "../site";
+import { base } from "../blog";
 const configured = Object.values(giscus).every(Boolean);
 ---
 
 <section id="comments">
-  <h2>
-    <MessageCircle size={22} />
-    评论
-  </h2>
+  <header>
+    <h2><MessageCircle size={22} />评论</h2>
+    {configured && (
+      <a class="button" id="comment-login" rel="noreferrer" hidden>
+        <LogIn size={17} />使用 GitHub 登录
+      </a>
+    )}
+  </header>
   {configured ? (
-    <div class="giscus">
-      <script is:inline define:vars={{ giscus }}>
-        const client = document.createElement("script");
-        client.src = "https://giscus.app/client.js";
-        client.async = true;
-        client.crossOrigin = "anonymous";
-        Object.assign(client.dataset, giscus, {
-          mapping: "pathname",
-          strict: "1",
-          reactionsEnabled: "1",
-          emitMetadata: "0",
-          inputPosition: "top",
-          theme: document.documentElement.dataset.theme,
-          lang: "zh-CN",
-          loading: "lazy",
-        });
-        document.currentScript.after(client);
-      </script>
-    </div>
+    <>
+      <p id="comment-error" role="status" hidden>评论加载失败，你仍可以前往 GitHub 查看讨论。</p>
+      <div class="giscus">
+        <script is:inline define:vars={{ giscus, base }}>
+          const host = 'https://giscus.app';
+          const container = document.currentScript.parentElement;
+          const login = document.getElementById('comment-login');
+          const error = document.getElementById('comment-error');
+          const returning = new URLSearchParams(location.search).has('giscus');
+
+          const authorize = new URL('/api/oauth/authorize', host);
+          authorize.searchParams.set('redirect_uri', location.origin + location.pathname);
+          login.href = authorize.href;
+          if (window.self !== window.top) login.target = '_blank';
+
+          function updateLogin() {
+            try {
+              login.hidden = 'giscus-session' in localStorage;
+            } catch {
+              login.hidden = true;
+              error.hidden = false;
+            }
+          }
+
+          function themeURL() {
+            const mode = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+            return new URL(base + 'giscus/' + mode + '.css', location.origin).href;
+          }
+
+          const client = document.createElement('script');
+          client.src = host + '/client.js';
+          client.async = true;
+          client.crossOrigin = 'anonymous';
+          Object.assign(client.dataset, giscus, {
+            mapping: 'pathname',
+            strict: '1',
+            reactionsEnabled: '1',
+            emitMetadata: '0',
+            inputPosition: 'top',
+            theme: themeURL(),
+            lang: 'zh-CN',
+            loading: 'lazy',
+          });
+          function showError() {
+            error.hidden = false;
+            container.hidden = true;
+          }
+          client.addEventListener('error', showError);
+          client.addEventListener('load', () => {
+            const frame = container.querySelector('iframe.giscus-frame');
+            if (!frame) return showError();
+            updateLogin();
+            if (returning) document.getElementById('comments').scrollIntoView();
+            function syncTheme() {
+              frame.contentWindow?.postMessage({giscus: {setConfig: {theme: themeURL()}}}, host);
+            }
+            frame.addEventListener('load', () => {
+              if (client.dataset.theme !== themeURL()) syncTheme();
+              document.addEventListener('themechange', syncTheme);
+            });
+            window.addEventListener('message', (event) => {
+              if (event.origin !== host || event.source !== frame.contentWindow) return;
+              const message = event.data?.giscus;
+              if (message?.signOut || message?.error) updateLogin();
+            });
+          });
+          document.currentScript.after(client);
+        </script>
+      </div>
+      <a class="discussions" href={`https://github.com/${giscus.repo}/discussions`} target="_blank" rel="noopener noreferrer">
+        前往 GitHub 讨论区 <ArrowUpRight size={16} />
+      </a>
+    </>
   ) : (
     <p>评论暂未开放</p>
   )}
@@ -39,19 +98,30 @@ const configured = Object.values(giscus).every(Boolean);
     margin-top: 52px;
     padding-top: 32px;
   }
-  h2 {
+  header, h2, .discussions {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 22px;
-    margin-bottom: 24px;
   }
+  header { justify-content: space-between; flex-wrap: wrap; margin-bottom: 22px }
+  h2 { font-size: 22px }
+  h2 :global(svg) { color: var(--primary) }
+  .button { font-size: 14px; padding: 0 18px; height: 40px }
+  .giscus, p {
+    padding: 22px;
+    background: var(--surface);
+    border-radius: 24px;
+  }
+  .giscus :global(iframe) { display: block; color-scheme: inherit }
+  .discussions { color: var(--muted); font-size: 13px; width: fit-content; margin: 16px auto 0; gap: 5px }
+  .discussions:hover { color: var(--primary) }
   p {
     font-size: 15px;
-    padding: 28px;
-    background: var(--surface);
-    color: var(--muted);
+    color: var(--soft);
     text-align: center;
-    border-radius: 18px;
+  }
+  @media (max-width: 640px) {
+    .giscus { padding: 14px 10px; border-radius: 20px }
+    .button { padding: 0 13px; gap: 6px; font-size: 13px }
   }
 </style>

@@ -77,9 +77,7 @@ const posts = await getPosts();
         const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
         root.dataset.theme = next;
         try { localStorage.setItem('theme', next) } catch {}
-        document.querySelector<HTMLIFrameElement>('iframe.giscus-frame')?.contentWindow?.postMessage(
-          {giscus: {setConfig: {theme: next}}}, 'https://giscus.app'
-        );
+        document.dispatchEvent(new Event('themechange'));
       });
       const dialog = document.querySelector<HTMLDialogElement>('#search-dialog')!;
       const input = dialog.querySelector('input')!;
